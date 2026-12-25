@@ -10,7 +10,7 @@
 
 > 请使用电脑端 **Google Chrome** 或 **Microsoft Edge** 打开以下任意线路（支持电脑 USB-C 加载与 iPhone 扫码配置）：
 
-- **线路 1（国内直连推荐 · Netlify）**：*待绑定 Netlify 后填入 `https://xxx.netlify.app`*
+- **线路 1（国内直连推荐 · Netlify）**：https://vividgate.netlify.app/
 - **线路 2（GitHub Pages）**：https://xiaosuhuai.github.io/vividgate/
 
 ---
