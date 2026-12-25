@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S9 Live Lite · 在线加载与实况传图工具</title>
+<style>
+:root{
+  --bg:#08090d; --card:#131620; --card2:#1a1e2c;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --txt:#f5f7fb; --sub:#8f99ad; --acc:#f5c542; --acc2:#ffd96b;
+  --green:#2fd16b; --red:#ff5f63; --blue:#4da3ff;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;min-height:100%;
+  background:
+    radial-gradient(85% 50% at 20% 0%,rgba(245,197,66,.09),transparent 60%),
+    radial-gradient(70% 45% at 85% 10%,rgba(47,209,107,.07),transparent 55%),
+    var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+}
+.page{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:46px;height:46px;border-radius:14px;
+  background:linear-gradient(145deg,#24293a,#141722);
+  border:1px solid rgba(245,197,66,.45);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+.brand h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.3px}
+.brand span{font-size:12.5px;color:var(--sub)}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.pill{
+  font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;
+  background:rgba(255,255,255,.05);color:#cfd6e6;border:1px solid var(--line);
+}
+.pill.safe{color:#7af2a6;background:rgba(47,209,107,.1);border-color:rgba(47,209,107,.32)}
+.pill.gold{color:var(--acc);background:rgba(245,197,66,.1);border-color:rgba(245,197,66,.32)}
+
+.warn-browser{
+  display:none;margin-bottom:18px;padding:13px 16px;border-radius:14px;
+  background:rgba(255,95,99,.12);border:1px solid rgba(255,95,99,.38);color:#ffb3b5;font-size:13.5px;
+}
+.layout{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+
+.card{
+  background:linear-gradient(180deg,#161925,#11141d);
+  border:1px solid var(--line);border-radius:22px;padding:22px;
+  box-shadow:0 16px 40px rgba(0,0,0,.38);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-head h2{margin:0;font-size:18px;font-weight:700}
+.card-sub{font-size:13px;color:var(--sub);line-height:1.65;margin:0 0 18px}
+
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  border:none;border-radius:13px;padding:13px 18px;font-size:14.5px;font-weight:700;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .12s,opacity .15s,box-shadow .15s;text-decoration:none;
+}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.btn.pri{
+  flex:1.5;min-width:210px;
+  background:linear-gradient(135deg,var(--acc2),var(--acc));color:#111;
+  box-shadow:0 10px 26px rgba(245,197,66,.24);
+}
+.btn.sec{flex:1;min-width:130px;background:var(--card2);color:var(--txt);border:1px solid var(--line2)}
+.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:10px}
+
+.steps{margin-top:18px;display:grid;gap:9px}
+.step{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:13px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);transition:.2s;
+}
+.step.active{border-color:rgba(245,197,66,.45);background:rgba(245,197,66,.06)}
+.step.done{border-color:rgba(47,209,107,.35);background:rgba(47,209,107,.06)}
+.step-num{
+  width:26px;height:26px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;background:var(--card2);color:var(--sub);
+}
+.step.active .step-num{background:var(--acc);color:#111}
+.step.done .step-num{background:var(--green);color:#062110}
+.step-title{font-size:13.5px;font-weight:600}
+.step-desc{font-size:11.5px;color:var(--sub);margin-top:2px}
+
+.prog-wrap{margin-top:16px;display:none}
+.prog-wrap.show{display:block}
+.prog-top{display:flex;justify-content:space-between;font-size:12.5px;color:#d8dfed;margin-bottom:7px}
+.pbar{height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.pfill{height:100%;width:0%;background:linear-gradient(90deg,var(--acc),var(--green));transition:width .16s}
+
+.status-box{
+  margin-top:14px;padding:12px 14px;border-radius:13px;font-size:13px;line-height:1.6;display:none;
+}
+.status-box.ok{display:block;background:rgba(47,209,107,.11);border:1px solid rgba(47,209,107,.35);color:#bdf7d0}
+.status-box.err{display:block;background:rgba(255,95,99,.12);border:1px solid rgba(255,95,99,.4);color:#ffb3b5}
+
+.log-box{
+  margin-top:14px;background:#0a0b10;border:1px solid var(--line);border-radius:13px;
+  padding:11px 12px;font-family:ui-monospace,Consolas,Menlo,monospace;font-size:11.5px;
+  line-height:1.55;color:#a5b1c7;height:185px;overflow:auto;white-space:pre-wrap;word-break:break-all;
+}
+
+.qr-panel{text-align:center}
+.qr-frame{
+  width:210px;height:210px;margin:8px auto 14px;padding:10px;border-radius:18px;
+  background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.45);
+}
+.qr-frame svg{width:100%;height:100%;display:block}
+.qr-url{
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--sub);
+  word-break:break-all;margin-bottom:12px;
+}
+.lan-box{
+  display:none;margin:10px 0 12px;padding:10px 12px;border-radius:12px;text-align:left;
+  background:rgba(245,197,66,.08);border:1px solid rgba(245,197,66,.3);font-size:12px;color:#e7d59b;
+}
+.lan-box input{
+  width:100%;margin-top:6px;padding:7px 10px;border-radius:8px;border:1px solid var(--line2);
+  background:#0c0e15;color:var(--txt);font-size:12.5px;
+}
+.mini-steps{
+  text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--line);
+  border-radius:14px;padding:13px 14px;font-size:12.5px;color:var(--sub);line-height:1.8;
+}
+.mini-steps b{color:var(--txt)}
+
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+@media (max-width:860px){.features{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.features{grid-template-columns:1fr}}
+.feat{
+  background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px;
+}
+.feat-ico{font-size:22px;margin-bottom:8px}
+.feat h3{margin:0 0 6px;font-size:14.5px;font-weight:700}
+.feat p{margin:0;font-size:12.5px;color:var(--sub);line-height:1.6}
+
+footer{
+  margin-top:28px;padding-top:18px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  font-size:12.5px;color:var(--sub);
+}
+footer a{color:var(--acc);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <div class="logo">📷</div>
+      <div>
+        <h1>S9 Live Lite <span style="color:var(--acc);font-size:14px">v8.2</span></h1>
+        <span>Panasonic LUMIX DC-S9 · 24MP 实况照片与机内增强工具（Lite 体验版）</span>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="pill safe">● 仅内存加载 · 不写入闪存</span>
+      <span class="pill gold">适配固件: DC-S9 FW 0210</span>
+      <span class="pill">重启后恢复原厂状态</span>
+    </div>
+  </header>
+
+  <div id="warnBrowser" class="warn-browser">
+    当前浏览器不支持 WebSerial 串口通信。请使用电脑端 <b>Google Chrome</b> 或 <b>Microsoft Edge</b> 打开本页面进行加载（iPhone 扫码安装不受影响）。
+  </div>
+
+  <div class="layout">
+    <!-- Left: PC WebSerial 1-Click Activator -->
+    <section class="card">
+      <div class="card-head">
+        <h2>电脑 USB-C 加载相机模块</h2>
+        <span id="bundlePill" class="pill">加载模块包...</span>
+      </div>
+      <p class="card-sub">
+        用 USB-C 数据线将开机状态的 <b>LUMIX S9</b>（需处于调试串口模式，且固件版本为 0210）连接电脑，点击下方按钮选择串口设备即可通过 USB-CDC 二进制直传完成内存加载与 FNV-1a 校验（通常耗时约数秒）。
+      </p>
+
+      <div class="btn-row">
+        <button id="btnDeploy" class="btn pri" disabled onclick="startDeploy()">连接 S9 并加载 Lite</button>
+        <button id="btnInspect" class="btn sec" disabled onclick="startInspect()">只读检测状态</button>
+      </div>
+
+      <div id="progWrap" class="prog-wrap">
+        <div class="prog-top">
+          <span id="progMsg">准备就绪</span>
+          <strong id="progPct">0%</strong>
+        </div>
+        <div class="pbar"><div id="progFill" class="pfill"></div></div>
+      </div>
+
+      <div id="statusBox" class="status-box"></div>
+
+      <div class="steps">
+        <div id="st1" class="step">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">SD 卡读写策略优化 (UHS-II / UHS-I)</div>
+            <div class="step-desc">改善部分 V60/V90 卡降速及部分 V30 卡切换等待问题</div>
+          </div>
+        </div>
+        <div id="st2" class="step">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">双触发实况拍摄模块</div>
+            <div class="step-desc">支持在菜单切换按住 AF-ON 或半按快门预录，取消时尝试清理临时片段</div>
+          </div>
+        </div>
+        <div id="st3" class="step">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">拍照档 6K Open Gate 规格扩展</div>
+            <div class="step-desc">在拍照档位下支持调用 6K 3:2 Open Gate 录制，保留原厂相位对焦</div>
+          </div>
+        </div>
+        <div id="st4" class="step">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-title">机内 OSD 菜单与 Wi-Fi 后台传图 (:8989)</div>
+            <div class="step-desc">按 LUT + AF-ON 呼出机内菜单，支持在取景状态下后台无线传图</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="logBox" class="log-box">等待连接 LUMIX DC-S9 (FW 0210)...</div>
+    </section>
+
+    <!-- Right: QR Code #3 for iPhone installation -->
+    <aside class="card qr-panel">
+      <div class="card-head" style="justify-content:center">
+        <h2>iPhone 扫码配置客户端</h2>
+      </div>
+      <p class="card-sub" style="margin-bottom:10px">
+        免费使用，基于 App Store 应用运行，无需自行签名。<br>使用 iPhone 原生相机扫描下方二维码即可进入配置页：
+      </p>
+
+      <div id="qrFrame" class="qr-frame"></div>
+      <div id="qrUrlText" class="qr-url"></div>
+
+      <div id="lanBox" class="lan-box">
+        检测到当前在 <b>localhost</b> 本地预览。如需手机扫码测试，请填入电脑局域网地址（例如 <code>http://192.168.3.252:18990</code>）：
+        <input id="lanInput" placeholder="http://192.168.3.252:18990" oninput="updateQrOverride()">
+      </div>
+
+      <div class="mini-steps">
+        <b>使用步骤：</b><br>
+        1. 前往 App Store 免费下载 <b>a-Shell mini</b>；<br>
+        2. 手机相机扫描上方二维码 → 点击 <b>「配置并启动」</b> 完成初始化；<br>
+        3. S9 按 <b>LUT + AF-ON</b> 开启相机 Wi-Fi，连接后即可在手机端传输 <b>24MP Live Photo</b>、独立照片或视频到相册。
+      </div>
+    </aside>
+  </div>
+
+  <section class="features">
+    <div class="feat">
+      <div class="feat-ico">◎</div>
+      <h3>24MP Live Photo 合成</h3>
+      <p>结合快门拍下的 2400 万像素照片与配对动态视频，封装为 iOS 相册可识别的 Live Photo 格式。</p>
+    </div>
+    <div class="feat">
+      <div class="feat-ico">⚡</div>
+      <h3>后台 Wi-Fi 传图与新片推送</h3>
+      <p>基于机内双核读卡与长连接传输，在取景状态下也可后台传图；5GHz 环境下实测约 10–15 MB/s（具体受信号与存储卡环境影响）。</p>
+    </div>
+    <div class="feat">
+      <div class="feat-ico">🎛️</div>
+      <h3>机内触摸 / 按键菜单</h3>
+      <p>按 LUT + AF-ON 呼出机内 OSD 菜单，方便切换实况触发方式、Open Gate 规格与相机 Wi-Fi。</p>
+    </div>
+    <div class="feat">
+      <div class="feat-ico">🛡️</div>
+      <h3>仅内存运行与安全提示</h3>
+      <p>仅在运行内存中加载并经过 FNV-1a 校验，正常断电重启后恢复原厂固件状态。非官方工具存在不确定性，使用前请先备份重要素材。</p>
+    </div>
+  </section>
+
+  <footer>
+    <div>S9 Live Lite · 非官方实验性工具，仅供 LUMIX DC-S9 (FW 0210) 爱好者研究与体验</div>
+    <div>仅内存加载 · 风险自负，使用前请先备份卡内重要素材</div>
+  </footer>
+</div>
+
+<script src="js/qrcode.js"></script>
+<script src="js/s9_webserial.js"></script>
+<script>
+let BUNDLE = null;
+let BUSY = false;
+
+function appendLog(line) {
+  const box = document.getElementById("logBox");
+  const ts = new Date().toTimeString().slice(0, 8);
+  box.textContent += `\n[${ts}] ${line}`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function setStep(num, state) {
+  const el = document.getElementById("st" + num);
+  if (!el) return;
+  el.className = "step" + (state ? " " + state : "");
+  el.querySelector(".step-num").textContent = state === "done" ? "✓" : String(num);
+}
+
+function resetSteps() {
+  for (let i = 1; i <= 4; i++) setStep(i, "");
+}
+
+function setProgress(frac, msg) {
+  const pw = document.getElementById("progWrap");
+  pw.classList.add("show");
+  const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
+  document.getElementById("progFill").style.width = pct + "%";
+  document.getElementById("progPct").textContent = pct + "%";
+  document.getElementById("progMsg").textContent = msg || "";
+}
+
+function showStatus(msg, isErr) {
+  const box = document.getElementById("statusBox");
+  box.textContent = msg;
+  box.className = "status-box " + (isErr ? "err" : "ok");
+}
+
+function renderQR(targetUrl) {
+  document.getElementById("qrFrame").innerHTML = S9QR.toSVG(targetUrl, 4);
+  document.getElementById("qrUrlText").textContent = targetUrl;
+}
+
+function initQR() {
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const defInstall = new URL("install.html", window.location.href).href;
+  if (isLocal) {
+    document.getElementById("lanBox").style.display = "block";
+    const saved = localStorage.getItem("s9_lan_origin") || "";
+    document.getElementById("lanInput").value = saved;
+    if (saved) {
+      const base = saved.replace(/\/+$/, "");
+      renderQR(base + "/install.html");
+      return;
+    }
+  }
+  renderQR(defInstall);
+}
+
+function updateQrOverride() {
+  const v = document.getElementById("lanInput").value.trim();
+  localStorage.setItem("s9_lan_origin", v);
+  if (v && /^https?:\/\//i.test(v)) {
+    renderQR(v.replace(/\/+$/, "") + "/install.html");
+  } else {
+    renderQR(new URL("install.html", window.location.href).href);
+  }
+}
+
+async function init() {
+  initQR();
+  if (!("serial" in navigator)) {
+    document.getElementById("warnBrowser").style.display = "block";
+  }
+  try {
+    const r = await fetch("payload/s9_v82_bundle.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    BUNDLE = await r.json();
+    document.getElementById("bundlePill").textContent = `已就绪 · ${BUNDLE.version}`;
+    if ("serial" in navigator) {
+      document.getElementById("btnDeploy").disabled = false;
+      document.getElementById("btnInspect").disabled = false;
+    }
+    appendLog(`固件载荷加载完成 (${BUNDLE.camera} FW ${BUNDLE.firmware}, v${BUNDLE.version})`);
+  } catch (e) {
+    document.getElementById("bundlePill").textContent = "加载失败";
+    showStatus("加载固件包失败，请通过 HTTPS 或本地 HTTP 服务访问本页（勿直接双击 file:// 打开）: " + e.message, true);
+  }
+}
+
+async function runWithPort(mode) {
+  if (BUSY || !BUNDLE) return;
+  let port;
+  try {
+    port = await navigator.serial.requestPort();
+  } catch (e) {
+    return; // user cancelled picker
+  }
+  BUSY = true;
+  document.getElementById("btnDeploy").disabled = true;
+  document.getElementById("btnInspect").disabled = true;
+  document.getElementById("statusBox").className = "status-box";
+  if (mode === "deploy") resetSteps();
+
+  const act = new S9Activator(BUNDLE, {
+    onLog: appendLog,
+    onStep: setStep,
+    onProgress: setProgress,
+  });
+
+  try {
+    if (mode === "inspect") {
+      appendLog("开始只读状态诊断...");
+      await act.inspectOnly(port);
+      showStatus("只读诊断完成，请查看下方日志。", false);
+    } else {
+      await act.deployAll(port);
+      showStatus("加载完成！现在可以拔掉 USB 数据线（保持相机开机），按 LUT + AF-ON 呼出机内菜单开启 Wi-Fi。", false);
+    }
+  } catch (e) {
+    appendLog("❌ 错误: " + e.message);
+    showStatus("执行中断：" + e.message, true);
+  } finally {
+    BUSY = false;
+    document.getElementById("btnDeploy").disabled = false;
+    document.getElementById("btnInspect").disabled = false;
+  }
+}
+
+function startDeploy() { runWithPort("deploy"); }
+function startInspect() { runWithPort("inspect"); }
+
+init();
+</script>
+</body>
+</html>

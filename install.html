@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>配置 S9 Live Lite · iPhone 客户端</title>
+<style>
+:root{
+  --bg:#090a0e; --card:#151822; --card2:#1e2230;
+  --line:rgba(255,255,255,.1); --txt:#f5f7fb; --sub:#939cb0;
+  --acc:#f5c542; --green:#2fd16b; --blue:#4da3ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;min-height:100vh;
+  background:radial-gradient(120% 60% at 50% 0%,rgba(245,197,66,.12),transparent 58%),var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;
+}
+.wrap{
+  max-width:460px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 26px) 18px calc(env(safe-area-inset-bottom) + 32px);
+}
+.hero{text-align:center;margin-bottom:22px}
+.logo{
+  width:64px;height:64px;border-radius:18px;margin:0 auto 14px;
+  background:linear-gradient(145deg,#242838,#141722);
+  border:1px solid rgba(245,197,66,.45);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;box-shadow:0 12px 30px rgba(0,0,0,.45);
+}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.3px}
+.sub{margin:8px 0 0;font-size:13.5px;color:var(--sub);line-height:1.6}
+.card{
+  background:linear-gradient(180deg,#191c28,#131620);
+  border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.35);
+}
+.step-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;
+  background:rgba(245,197,66,.14);color:var(--acc);border:1px solid rgba(245,197,66,.3);
+}
+.step-tag.ok{background:rgba(47,209,107,.14);color:#6df09d;border-color:rgba(47,209,107,.32)}
+.card h2{margin:10px 0 6px;font-size:16.5px;font-weight:700}
+.card p{margin:0 0 14px;font-size:13px;color:var(--sub);line-height:1.6}
+.btn{
+  width:100%;border:none;border-radius:13px;padding:13px 16px;font-size:15px;font-weight:700;
+  text-decoration:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .12s,opacity .12s;
+}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn.store{background:var(--card2);color:var(--txt);border:1px solid rgba(255,255,255,.16)}
+.btn.launch{background:linear-gradient(135deg,#3fe07b,#25bc5e);color:#052110;box-shadow:0 8px 22px rgba(47,209,107,.28)}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--sub);font-size:13px;padding:10px;border:1px solid var(--line)}
+.tips{
+  background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;
+  padding:14px 16px;font-size:12.5px;color:var(--sub);line-height:1.75;
+}
+.tips b{color:var(--txt)}
+.codebox{
+  margin-top:10px;padding:10px 12px;border-radius:10px;
+  background:#0a0b10;border:1px solid var(--line);
+  font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#b8c4db;
+  word-break:break-all;user-select:all;-webkit-user-select:all;
+}
+.toast{
+  margin-top:10px;font-size:12px;color:#7df2a8;text-align:center;min-height:18px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="logo">📷</div>
+    <h1>S9 Live Lite · iPhone</h1>
+    <p class="sub">24MP Live Photo 相机传图工具<br>基于 App Store 免费应用 a-Shell mini 运行，无需自行签名</p>
+  </div>
+
+  <div class="card">
+    <span class="step-tag">第 1 步 · 仅首次需要</span>
+    <h2>下载运行环境 a-Shell mini</h2>
+    <p>第三方开源免费应用，直接从 App Store 获取即可。</p>
+    <a class="btn store" href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener">
+      前往 App Store 获取 a-Shell mini
+    </a>
+  </div>
+
+  <div class="card">
+    <span class="step-tag ok">第 2 步 · 自动配置</span>
+    <h2>配置并启动 S9 Live Lite</h2>
+    <p>装好 a-Shell mini 后，点击下方按钮并在系统弹窗中选择 <b>「打开」</b>，等待初始化完成即可进入相册界面。</p>
+    <a id="btnLaunch" class="btn launch" href="#">
+      配置并启动 S9 Live Lite
+    </a>
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <div class="tips">
+    <b>日常使用提示：</b><br>
+    1. 初始化后会默认开启 <b>「启动自动进入相册」</b>（可在设置中关闭）；<br>
+    2. 后续连接相机 Wi-Fi 后，直接点开桌面 <b>a-Shell mini</b> 图标即可进入相册界面；<br>
+    3. 首次连接和存图时，请允许「本地网络」与「添加照片」权限；<br>
+    4. 本工具为非官方实验性项目，使用前请先备份卡内重要素材。
+  </div>
+</div>
+
+<script>
+const datUrl = new URL("payload/client.dat", window.location.href).href;
+const pyCode = `import urllib.request,zlib,os,sys,runpy;p=os.path.expanduser('~/Documents/.s9_lite.py');open(p,'wb').write(zlib.decompress(urllib.request.urlopen('${datUrl}').read()));sys.argv=[p,'--setup'];runpy.run_path(p,run_name='__main__')`;
+const fullCmd = `python3 -c "${pyCode}"`;
+const deepLink = "ashellmini://" + encodeURIComponent(fullCmd);
+
+const btn = document.getElementById("btnLaunch");
+btn.href = deepLink;
+
+btn.addEventListener("click", () => {
+  document.getElementById("toast").textContent = "正在唤起 a-Shell mini，请在系统弹窗点击「打开」...";
+});
+</script>
+</body>
+</html>
