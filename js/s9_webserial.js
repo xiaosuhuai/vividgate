@@ -933,5 +933,226 @@
     }
   }
 
+  // ===== Phase 1 Optional Helper: WebUSB 04DA:2370 -> RAM-Only 0x9340=1 -> 04DA:FFFE =====
+  class S9UsbSerialEnabler {
+    constructor(onLog = () => {}) {
+      this.onLog = onLog;
+    }
+
+    static pktShort(cmd) {
+      const b = new Uint8Array(16);
+      b[0] = 0x08; b[1] = 0x00; b[2] = 0xff; b[3] = cmd & 0xff;
+      let s = 0;
+      for (let i = 1; i < 14; i++) s += b[i];
+      b[14] = s & 0xff;
+      return b;
+    }
+
+    static pktSelector(val) {
+      if (val !== 0 && val !== 1) throw new Error("selector value must be 0 or 1");
+      const b = S9UsbSerialEnabler.pktShort(0x34);
+      b[4] = 0x40; b[5] = 0x93; // 0x9340 LE
+      b[6] = val & 0xff; b[7] = (val >> 8) & 0xff;
+      b[8] = 0x10;
+      let s = 0;
+      for (let i = 1; i < 14; i++) s += b[i];
+      b[14] = s & 0xff;
+      return b;
+    }
+
+    static pktCbw(len) {
+      const b = new Uint8Array(31);
+      b.set([0x55, 0x53, 0x42, 0x43, 0x00, 0x01, 0x02, 0x03], 0);
+      b[8] = len & 0xff; b[9] = (len >> 8) & 0xff;
+      b[10] = (len >> 16) & 0xff; b[11] = (len >> 24) & 0xff;
+      b[12] = 0x80; b[14] = 0x0c; b[15] = 0xe5;
+      return b;
+    }
+
+    static pktConfig(bank, live) {
+      const b = S9UsbSerialEnabler.pktCbw(0x2000);
+      b[17] = 0x3e; b[18] = bank;
+      b[19] = 0x00; b[20] = 0x90; // 0x9000
+      b[21] = 0x00; b[22] = 0x20; // 0x2000
+      b[23] = live ? 0x02 : 0x00;
+      return b;
+    }
+
+    static pktFwBlock() {
+      const b = S9UsbSerialEnabler.pktCbw(0x18);
+      b[17] = 0xa3;
+      return b;
+    }
+
+    static sumOk(buf) {
+      if (buf.length < 16 || buf[0] !== 0x08 || buf[1] !== 0x00 || buf[2] !== 0xff || buf[15] !== 0x00) return false;
+      let s = 0;
+      for (let i = 1; i < 14; i++) s += buf[i];
+      return (s & 0xff) === buf[14];
+    }
+
+    static findVendorIf(dev) {
+      const cfg = dev.configuration;
+      if (!cfg) return null;
+      for (const iface of cfg.interfaces) {
+        for (const alt of iface.alternates) {
+          if (alt.interfaceClass === 0xff && alt.interfaceSubclass === 0xa0 && alt.interfaceProtocol === 0xb0) {
+            let epOut = null, epIn = null;
+            for (const ep of alt.endpoints) {
+              if (ep.type === "bulk" && ep.direction === "out") epOut = ep.endpointNumber;
+              if (ep.type === "bulk" && ep.direction === "in") epIn = ep.endpointNumber;
+            }
+            if (epOut !== null && epIn !== null) {
+              return { num: iface.interfaceNumber, alt: alt.alternateSetting, epOut, epIn };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    async ctrl(dev, wIndex) {
+      await dev.controlTransferOut({
+        requestType: "vendor",
+        recipient: "device",
+        request: 0,
+        value: 0,
+        index: wIndex,
+      }, new Uint8Array(0));
+    }
+
+    async exchange(dev, epOut, epIn, pkt, expectedCmds) {
+      await this.ctrl(dev, 0);
+      await dev.transferOut(epOut, pkt);
+      await sleep(100);
+      await this.ctrl(dev, 1);
+      let r = await dev.transferIn(epIn, 0x400);
+      let resp = new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength);
+      if (resp.length === 1 && resp[0] === 0x08) {
+        await this.ctrl(dev, 1);
+        r = await dev.transferIn(epIn, 0x400);
+        resp = new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength);
+      }
+      if (!S9UsbSerialEnabler.sumOk(resp)) {
+        throw new Error(`USB 短包校验失败 (len=${resp.length})`);
+      }
+      const allowed = Array.isArray(expectedCmds) ? expectedCmds : [expectedCmds];
+      if (!allowed.includes(resp[3])) {
+        throw new Error(`USB 命令回显异常: got=0x${resp[3].toString(16)}`);
+      }
+      return resp;
+    }
+
+    async readCbw(dev, epOut, epIn, cbw) {
+      const expected = cbw[8] | (cbw[9] << 8) | (cbw[10] << 16) | (cbw[11] << 24);
+      await dev.transferOut(epOut, cbw);
+      await sleep(100);
+      const r1 = await dev.transferIn(epIn, Math.max(expected, 0x400));
+      const data = new Uint8Array(r1.data.buffer, r1.data.byteOffset, r1.data.byteLength);
+      if (data.length !== expected) {
+        throw new Error(`USB CBW 读取长度异常: ${data.length} != ${expected}`);
+      }
+      let r2 = await dev.transferIn(epIn, 0x400);
+      let csw = new Uint8Array(r2.data.buffer, r2.data.byteOffset, r2.data.byteLength);
+      if (csw.length === 0) {
+        r2 = await dev.transferIn(epIn, 0x400);
+        csw = new Uint8Array(r2.data.buffer, r2.data.byteOffset, r2.data.byteLength);
+      }
+      const okSig = csw.length >= 13 && csw[0] === 0x55 && csw[1] === 0x53 && csw[2] === 0x42 && csw[3] === 0x53 && csw[12] === 0;
+      if (!okSig) throw new Error("USB CSW 校验失败");
+      return data;
+    }
+
+    async enableTempSerial() {
+      if (!("usb" in navigator)) {
+        throw new Error("当前浏览器不支持 WebUSB，请使用电脑端 Chrome 或 Edge");
+      }
+      let dev;
+      try {
+        dev = await navigator.usb.requestDevice({
+          filters: [
+            { vendorId: 0x04da, productId: 0x2370 },
+            { vendorId: 0x04da, productId: 0xfffe },
+          ],
+        });
+      } catch (e) {
+        if (e && e.name === "NotFoundError") return { cancelled: true };
+        throw e;
+      }
+
+      if (dev.productId === 0xfffe) {
+        this.onLog("✅ 检测到相机已处于调试串口模式 (04DA:FFFE)，可直接点击主按钮加载！");
+        return { alreadyCdc: true };
+      }
+
+      this.onLog("正在连接服务模式设备 (04DA:2370)...");
+      let claimedIf = null;
+      await dev.open();
+      try {
+        if (dev.configuration === null) await dev.selectConfiguration(1);
+        const vif = S9UsbSerialEnabler.findVendorIf(dev);
+        if (!vif) {
+          throw new Error("未找到 04DA:2370 厂商接口：请确认相机已按住「回放 + AF-ON + 下方向键」开机进入服务模式，且 Windows 首次已用 Zadig 为 04DA:2370 绑定 WinUSB");
+        }
+        await dev.claimInterface(vif.num);
+        claimedIf = vif.num;
+        try { await dev.selectAlternateInterface(vif.num, vif.alt); } catch (_) {}
+
+        const p02 = await this.exchange(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktShort(0x02), 0x03);
+        const model = String.fromCharCode(...p02.subarray(4, 11)).replace(/\u0000+$/, "");
+        if (model !== "DSCD641") {
+          throw new Error(`机型校验不匹配：读到 "${model}"（仅支持 LUMIX DC-S9 / DSCD641）`);
+        }
+        this.onLog(`✅ WebUSB 已识别机型: DC-S9 (${model})`);
+
+        await this.exchange(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktShort(0x73), 0x74);
+        await this.readCbw(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktFwBlock());
+
+        const cfgLive = await this.readCbw(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktConfig(0x10, true));
+        const cfg10 = await this.readCbw(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktConfig(0x10, false));
+        const cfg11 = await this.readCbw(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktConfig(0x11, false));
+        const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+        const wLive = u16(cfgLive, 0x680), w10 = u16(cfg10, 0x680), w11 = u16(cfg11, 0x680);
+        this.onLog(`  读取 0x9340 状态: RAM=0x${wLive.toString(16).padStart(4, "0")}, EEPROM=0x${w10.toString(16).padStart(4, "0")}/0x${w11.toString(16).padStart(4, "0")}`);
+
+        if (w10 !== 0 || w11 !== 0) {
+          throw new Error(`EEPROM 存档值非原厂默认 (0x${w10.toString(16)}/0x${w11.toString(16)})，为安全已停止写入`);
+        }
+        if (wLive === 1) {
+          this.onLog("✅ RAM 临时串口标志 (0x9340) 已是开启状态！请保持相机开机，拔插一次 USB-C 线后即可点主按钮加载。");
+          return { alreadyEnabled: true };
+        }
+        if (wLive !== 0) {
+          throw new Error(`RAM 0x9340 数值异常 (0x${wLive.toString(16)})，已停止写入`);
+        }
+
+        const ack = await this.exchange(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktSelector(1), [0x01, 0x34]);
+        for (let i = 4; i < 14; i++) {
+          if (ack[i] !== 0) throw new Error(`写选择子回执非全零 (offset=${i}, val=0x${ack[i].toString(16)})`);
+        }
+
+        const afterLive = await this.readCbw(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktConfig(0x10, true));
+        const after10 = await this.readCbw(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktConfig(0x10, false));
+        const after11 = await this.readCbw(dev, vif.epOut, vif.epIn, S9UsbSerialEnabler.pktConfig(0x11, false));
+        for (let i = 0; i < cfgLive.length; i++) {
+          const want = i === 0x680 ? 1 : (i === 0x681 ? 0 : cfgLive[i]);
+          if (afterLive[i] !== want) throw new Error(`写后 RAM 回读校验异常 @ 0x${i.toString(16)}`);
+        }
+        for (let i = 0; i < cfg10.length; i++) {
+          if (after10[i] !== cfg10[i] || after11[i] !== cfg11[i]) {
+            throw new Error(`EEPROM 存档校验异常 @ 0x${i.toString(16)}，请立即关闭相机电源`);
+          }
+        }
+        this.onLog("✅ 已写入 RAM 0x9340=1（全 8 KB 回读校验通过，EEPROM 0 字节改动）！");
+        this.onLog("👉 请保持相机开机，拔下并重新插一次 USB-C 线，等待 2 秒后点击「连接 S9 并加载 VividGate Lite」。");
+        return { enabled: true };
+      } finally {
+        try { if (claimedIf !== null) await dev.releaseInterface(claimedIf); } catch (_) {}
+        try { await dev.close(); } catch (_) {}
+      }
+    }
+  }
+
   global.S9Activator = S9Activator;
+  global.S9UsbSerialEnabler = S9UsbSerialEnabler;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -88,6 +88,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
   box-shadow:0 10px 26px rgba(245,197,66,.24);
 }
 .btn.sec{flex:1;min-width:130px;background:var(--card2);color:var(--txt);border:1px solid var(--line2)}
+.btn.usb{width:100%;margin-bottom:10px;background:rgba(77,163,255,.11);color:#a9d2ff;border:1px solid rgba(77,163,255,.32);font-size:13.5px;padding:10px 14px}
 .btn.sm{padding:8px 12px;font-size:12.5px;border-radius:10px}
 
 .steps{margin-top:18px;display:grid;gap:9px}
@@ -197,11 +198,13 @@ footer a{color:var(--acc);text-decoration:none}
         <span id="bundlePill" class="pill">加载模块包...</span>
       </div>
       <p class="card-sub">
-        用 USB-C 数据线将开机状态的 <b>LUMIX S9</b>（需处于调试串口模式，且固件版本为 0210）连接电脑，点击下方按钮选择串口设备即可通过 USB-CDC 二进制直传完成内存加载与 FNV-1a 校验（通常耗时约数秒）。
+        用 USB-C 数据线连接 <b>LUMIX S9 (FW 2.1 / 0210)</b>：若尚未开启调试串口，可先按下方可选步骤 ① 临时开启（仅写内存，重启复原）；已有串口设备（<code>COMx</code>）直接点步骤 ② 即可在数秒内完成加载与校验。
       </p>
 
+      <button id="btnUsbSerial" class="btn usb" onclick="startUsbSerial()">① 临时开启调试串口（可选 · 未出现 COM 口时点此）</button>
+
       <div class="btn-row">
-        <button id="btnDeploy" class="btn pri" disabled onclick="startDeploy()">连接 S9 并加载 VividGate Lite</button>
+        <button id="btnDeploy" class="btn pri" disabled onclick="startDeploy()">② 连接 S9 并加载 VividGate Lite</button>
         <button id="btnInspect" class="btn sec" disabled onclick="startInspect()">只读检测状态</button>
       </div>
 
@@ -306,8 +309,9 @@ footer a{color:var(--acc);text-decoration:none}
         <p>在 S9 机身菜单进入「设置 → 版本显示」，确认机身固件为 <b>2.1</b>（内部版本号 <code>0210</code>）。加载前工具会自动校验机型与固件指纹，不匹配的版本会直接停止加载，不会继续写入。</p>
       </div>
       <div class="faq-item">
-        <b>2. 点击连接后，弹窗里看不到串口设备怎么办？</b>
-        <p>相机默认 USB 模式为常规传输模式，需要先进入调试串口模式（Windows 设备管理器中会显示为 USB 串行设备 COM 端口）。请使用支持数据传输的 USB-C 线，并通过电脑端 Google Chrome 或 Microsoft Edge 打开本页面。</p>
+        <b>2. 如何进入调试串口模式？Windows 需要装 Zadig 驱动吗？</b>
+        <p><b>进入方式：</b>相机先关机，同时按住 <b>回放键（▶）+ AF-ON + 下方向键（↓）</b> 拨动电源开机进入服务模式，用 USB-C 连电脑后点击上方 <b>「① 临时开启调试串口」</b>（仅写 RAM <code>0x9340=1</code>，不改闪存），提示成功后<b>保持相机开机并拔插一次 USB 线</b>即可出现串口（<code>COMx</code>）。<br>
+        <b>关于驱动：</b>macOS / Linux 免驱直连；<b>Windows 仅首次使用步骤 ① 时</b>，需要用 <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener" style="color:var(--acc)">Zadig</a>（Options → List All Devices）给 <code>04DA:2370</code> 安装一次 <b>WinUSB</b> 驱动。第 ② 步串口加载走 Windows 原生 <code>usbser</code> 驱动（<code>04DA:FFFE</code>），无需且<b>切勿</b>对 <code>04DA:FFFE</code> 使用 Zadig。</p>
       </div>
       <div class="faq-item">
         <b>3. 相机 Wi-Fi 热点怎么开启？密码在哪看？</b>
@@ -457,6 +461,36 @@ async function runWithPort(mode) {
     BUSY = false;
     document.getElementById("btnDeploy").disabled = false;
     document.getElementById("btnInspect").disabled = false;
+  }
+}
+
+async function startUsbSerial() {
+  if (BUSY) return;
+  BUSY = true;
+  const bUsb = document.getElementById("btnUsbSerial");
+  bUsb.disabled = true;
+  document.getElementById("btnDeploy").disabled = true;
+  document.getElementById("btnInspect").disabled = true;
+  document.getElementById("statusBox").className = "status-box";
+  try {
+    const enabler = new S9UsbSerialEnabler(appendLog);
+    const res = await enabler.enableTempSerial();
+    if (res && res.cancelled) return;
+    if (res && res.alreadyCdc) {
+      showStatus("相机已处于调试串口模式 (04DA:FFFE)，直接点击「② 连接 S9 并加载 VividGate Lite」即可。", false);
+    } else if (res && (res.enabled || res.alreadyEnabled)) {
+      showStatus("临时调试串口已开启（仅写 RAM，未改闪存）！请保持相机开机，拔下并重新插一次 USB-C 线，等待 2 秒后点击「② 连接 S9 并加载 VividGate Lite」。", false);
+    }
+  } catch (e) {
+    appendLog("❌ WebUSB 错误: " + e.message);
+    showStatus("开启临时串口失败：" + e.message, true);
+  } finally {
+    BUSY = false;
+    bUsb.disabled = false;
+    if (BUNDLE && ("serial" in navigator)) {
+      document.getElementById("btnDeploy").disabled = false;
+      document.getElementById("btnInspect").disabled = false;
+    }
   }
 }
 
