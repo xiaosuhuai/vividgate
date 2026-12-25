@@ -245,7 +245,7 @@
         this.C[k] = typeof v === "string" && v.startsWith("0x") ? B(v) : v;
       }
       this.L = {};
-      for (const [k, v] of Object.entries(bundle.live_v82)) {
+      for (const [k, v] of Object.entries(bundle.live || bundle.live_v82)) {
         this.L[k] = typeof v === "string" && v.startsWith("0x") ? B(v) : v;
       }
       this.onLog = callbacks.onLog || (() => {});
@@ -724,7 +724,7 @@
         const gate6k = await this.dqU32(con, this.C.PHOTO_6KOG_GATE_VA);
         const hasHttpd = info.procs.includes("s9_httpd");
         this.onLog(`  SD 卡: ${info.isUhs2 ? "UHS-II (V" + info.vscVal + ")" : "UHS-I (V" + info.vscVal + ")"} · mode=${info.curMode} · tier=${info.dfsTier}`);
-        this.onLog(`  实况钩子: ${BigInt(kh) === this.L.KEY_NEW_INSN ? "已激活 v8.2" : BigInt(kh) === this.L.KEY_STOCK_INSN ? "原厂未激活" : "其他(0x" + kh.toString(16) + ")"}`);
+        this.onLog(`  实况钩子: ${BigInt(kh) === this.L.KEY_NEW_INSN ? "已加载 v1" : BigInt(kh) === this.L.KEY_STOCK_INSN ? "原厂未加载" : "其他(0x" + kh.toString(16) + ")"}`);
         this.onLog(`  拍照档 6K OG: ${BigInt(gate6k) === this.C.PHOTO_6KOG_NOP ? "已解锁" : "原厂锁定"}`);
         this.onLog(`  CPU3 :8989 服务: ${hasHttpd ? "运行中" : "未启动"}`);
         return { info, kh, gate6k, hasHttpd };
@@ -776,9 +776,9 @@
         this.onStep(1, "done");
         this.onProgress(0.24, "步骤 1 完成：SD 卡策略已适配");
 
-        // ===== STEP 2: v8.2 Dual-Trigger Live Photo Engine =====
+        // ===== STEP 2: Dual-Trigger Live Photo Engine =====
         this.onStep(2, "active");
-        this.onLog("=== [步骤 2/4] 加载 v8.2 双触发实况模块 ===");
+        this.onLog("=== [步骤 2/4] 加载双触发实况模块 ===");
         const kh = BigInt(await this.dqU32(con, this.L.KEY_HOOK_VA));
         const th = BigInt(await this.dqU32(con, this.L.TICK_HOOK_VA));
         if (kh !== this.L.KEY_STOCK_INSN) await this.eqU32(con, this.L.KEY_HOOK_VA, Number(this.L.KEY_STOCK_INSN));
@@ -926,7 +926,7 @@
         const totalSec = ((performance.now() - tDeployStart) / 1000).toFixed(1);
         this.onStep(4, "done");
         this.onProgress(1.0, `内存加载已完成 (${totalSec}s)，可以断开 USB 数据线`);
-        this.onLog(`✅ VividGate Lite (v8.2) 已加载至内存（总耗时 ${totalSec}s）；正常断电重启后恢复原厂状态。`);
+        this.onLog(`✅ VividGate Lite v1 已加载至内存（总耗时 ${totalSec}s）；正常断电重启后恢复原厂状态。`);
       } finally {
         await con.close();
       }

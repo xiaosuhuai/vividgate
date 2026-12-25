@@ -40,6 +40,23 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
 }
 .pill.safe{color:#7af2a6;background:rgba(47,209,107,.1);border-color:rgba(47,209,107,.32)}
 .pill.gold{color:var(--acc);background:rgba(245,197,66,.1);border-color:rgba(245,197,66,.32)}
+.pill.gh{color:#f5f7fb;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);text-decoration:none;transition:background .15s,border-color .15s}
+.pill.gh:hover{background:rgba(245,197,66,.16);border-color:rgba(245,197,66,.45);color:var(--acc)}
+
+.faq{
+  margin-top:18px;background:rgba(255,255,255,.03);border:1px solid var(--line);
+  border-radius:16px;padding:14px 18px;
+}
+.faq summary{
+  cursor:pointer;font-size:14px;font-weight:700;color:var(--txt);list-style:none;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"展开 ▾";font-size:12px;color:var(--sub);font-weight:600}
+.faq[open] summary::after{content:"收起 ▴"}
+.faq-list{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:10px}
+.faq-item b{display:block;font-size:13px;color:var(--txt);margin-bottom:3px}
+.faq-item p{margin:0;font-size:12.5px;color:var(--sub);line-height:1.65}
 
 .warn-browser{
   display:none;margin-bottom:18px;padding:13px 16px;border-radius:14px;
@@ -156,7 +173,7 @@ footer a{color:var(--acc);text-decoration:none}
     <div class="brand">
       <div class="logo">📷</div>
       <div>
-        <h1>VividGate Lite <span style="color:var(--acc);font-size:14px">v8.2</span></h1>
+        <h1>VividGate Lite <span style="color:var(--acc);font-size:14px">v1</span></h1>
         <span>适用于 LUMIX DC-S9 (FW 0210) · 24MP 实况照片与机内增强工具</span>
       </div>
     </div>
@@ -164,6 +181,7 @@ footer a{color:var(--acc);text-decoration:none}
       <span class="pill safe">● 仅内存加载 · 不写入闪存</span>
       <span class="pill gold">适配固件: DC-S9 FW 0210</span>
       <span class="pill">重启后恢复原厂状态</span>
+      <a class="pill gh" href="https://github.com/xiaosuhuai/vividgate" target="_blank" rel="noopener">⭐ GitHub</a>
     </div>
   </header>
 
@@ -280,9 +298,35 @@ footer a{color:var(--acc);text-decoration:none}
     </div>
   </section>
 
+  <details class="faq">
+    <summary>使用前准备与常见问题（固件版本 / 调试串口 / Wi-Fi 与权限）</summary>
+    <div class="faq-list">
+      <div class="faq-item">
+        <b>1. 如何确认相机固件版本是否适配？</b>
+        <p>在 S9 机身菜单进入「设置 → 版本显示」，确认机身固件为 <b>2.1</b>（内部版本号 <code>0210</code>）。加载前工具会自动校验机型与固件指纹，不匹配的版本会直接停止加载，不会继续写入。</p>
+      </div>
+      <div class="faq-item">
+        <b>2. 点击连接后，弹窗里看不到串口设备怎么办？</b>
+        <p>相机默认 USB 模式为常规传输模式，需要先进入调试串口模式（Windows 设备管理器中会显示为 USB 串行设备 COM 端口）。请使用支持数据传输的 USB-C 线，并通过电脑端 Google Chrome 或 Microsoft Edge 打开本页面。</p>
+      </div>
+      <div class="faq-item">
+        <b>3. 相机 Wi-Fi 热点怎么开启？密码在哪看？</b>
+        <p>加载完成后拔掉 USB 线（保持相机开机），同时按下机身 <b>LUT + AF-ON</b> 键呼出机内控制中心，切换到「Wi-Fi」栏点击「开启相机 Wi-Fi」，下方说明区会直接显示当前 5GHz 热点的名称与密码。</p>
+      </div>
+      <div class="faq-item">
+        <b>4. iPhone 客户端连不上相机或存不了照片？</b>
+        <p>首次启动 <code>a-Shell mini</code> 时，请在系统弹窗中允许「本地网络」与「添加照片」权限；如之前误点拒绝，可在 iPhone「设置 → 隐私与安全性」中重新开启。</p>
+      </div>
+      <div class="faq-item">
+        <b>5. 加载后如何恢复原厂状态？</b>
+        <p>所有模块仅加载在运行内存中，不写入固件闪存。正常关闭相机电源再重新开机即可恢复原厂固件状态。非官方工具存在不确定性，使用前仍建议先备份卡内重要素材。</p>
+      </div>
+    </div>
+  </details>
+
   <footer>
-    <div>VividGate Lite · by Suhuai · 非官方实验性工具，适用于 LUMIX DC-S9 (FW 0210)</div>
-    <div>仅内存加载 · 风险自负，使用前请先备份卡内重要素材</div>
+    <div>VividGate Lite v1 · by Suhuai · 微信：<a href="javascript:void(0)" onclick="copyWx(this)" title="点击复制微信号">Aqshaluo888</a></div>
+    <div><a href="https://github.com/xiaosuhuai/vividgate" target="_blank" rel="noopener">GitHub 主页 (⭐ Star 支持更新)</a> · 非官方实验性工具，使用前请先备份素材</div>
   </footer>
 </div>
 
@@ -362,15 +406,15 @@ async function init() {
     document.getElementById("warnBrowser").style.display = "block";
   }
   try {
-    const r = await fetch("payload/s9_v82_bundle.json", { cache: "no-store" });
+    const r = await fetch("payload/vividgate_v1.json", { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     BUNDLE = await r.json();
-    document.getElementById("bundlePill").textContent = `已就绪 · ${BUNDLE.version}`;
+    document.getElementById("bundlePill").textContent = `已就绪 · v${BUNDLE.version}`;
     if ("serial" in navigator) {
       document.getElementById("btnDeploy").disabled = false;
       document.getElementById("btnInspect").disabled = false;
     }
-    appendLog(`固件载荷加载完成 (${BUNDLE.camera} FW ${BUNDLE.firmware}, v${BUNDLE.version})`);
+    appendLog(`载荷加载完成 (${BUNDLE.camera} FW ${BUNDLE.firmware}, v${BUNDLE.version})`);
   } catch (e) {
     document.getElementById("bundlePill").textContent = "加载失败";
     showStatus("加载固件包失败，请通过 HTTPS 或本地 HTTP 服务访问本页（勿直接双击 file:// 打开）: " + e.message, true);
@@ -418,6 +462,15 @@ async function runWithPort(mode) {
 
 function startDeploy() { runWithPort("deploy"); }
 function startInspect() { runWithPort("inspect"); }
+function copyWx(el) {
+  const orig = "Aqshaluo888";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(orig).then(() => {
+      el.textContent = "已复制 Aqshaluo888";
+      setTimeout(() => { el.textContent = orig; }, 1800);
+    }).catch(() => {});
+  }
+}
 
 init();
 </script>
