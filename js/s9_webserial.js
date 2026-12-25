@@ -926,7 +926,7 @@
         const totalSec = ((performance.now() - tDeployStart) / 1000).toFixed(1);
         this.onStep(4, "done");
         this.onProgress(1.0, `内存加载已完成 (${totalSec}s)，可以断开 USB 数据线`);
-        this.onLog(`✅ S9 Live Lite (v8.2) 已加载至内存（总耗时 ${totalSec}s）；正常断电重启后恢复原厂状态。`);
+        this.onLog(`✅ VividGate Lite (v8.2) 已加载至内存（总耗时 ${totalSec}s）；正常断电重启后恢复原厂状态。`);
       } finally {
         await con.close();
       }

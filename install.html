@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>配置 S9 Live Lite · iPhone 客户端</title>
+<title>配置 VividGate Lite · iPhone 客户端</title>
 <style>
 :root{
   --bg:#090a0e; --card:#151822; --card2:#1e2230;
@@ -73,7 +73,7 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.3px}
 <div class="wrap">
   <div class="hero">
     <div class="logo">📷</div>
-    <h1>S9 Live Lite · iPhone</h1>
+    <h1>VividGate Lite · iPhone</h1>
     <p class="sub">24MP Live Photo 相机传图工具<br>基于 App Store 免费应用 a-Shell mini 运行，无需自行签名</p>
   </div>
 
@@ -88,10 +88,10 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.3px}
 
   <div class="card">
     <span class="step-tag ok">第 2 步 · 自动配置</span>
-    <h2>配置并启动 S9 Live Lite</h2>
+    <h2>配置并启动 VividGate Lite</h2>
     <p>装好 a-Shell mini 后，点击下方按钮并在系统弹窗中选择 <b>「打开」</b>，等待初始化完成即可进入相册界面。</p>
     <a id="btnLaunch" class="btn launch" href="#">
-      配置并启动 S9 Live Lite
+      配置并启动 VividGate Lite
     </a>
     <div id="toast" class="toast"></div>
   </div>
@@ -107,7 +107,7 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.3px}
 
 <script>
 const datUrl = new URL("payload/client.dat", window.location.href).href;
-const pyCode = `import urllib.request,zlib,os,sys,runpy;p=os.path.expanduser('~/Documents/.s9_lite.py');open(p,'wb').write(zlib.decompress(urllib.request.urlopen('${datUrl}').read()));sys.argv=[p,'--setup'];runpy.run_path(p,run_name='__main__')`;
+const pyCode = `import urllib.request,zlib,os,sys,runpy;p=os.path.expanduser('~/Documents/.vividgate_lite.py');open(p,'wb').write(zlib.decompress(urllib.request.urlopen('${datUrl}').read()));sys.argv=[p,'--setup'];runpy.run_path(p,run_name='__main__')`;
 const fullCmd = `python3 -c "${pyCode}"`;
 const deepLink = "ashellmini://" + encodeURIComponent(fullCmd);
 

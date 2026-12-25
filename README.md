@@ -1,6 +1,6 @@
-# LUMIX S9 Live Studio (`S9 Live Lite`)
+# VividGate Lite
 
-面向 **Panasonic LUMIX DC-S9 (FW 0210)** 的纯内存实验性实况照片（Live Photo）在线加载与 iPhone 无线传图静态站点。
+面向 **Panasonic LUMIX DC-S9 (FW 0210)** 的纯内存实验性机内增强与 24MP 实况照片（Live Photo）在线加载静态站点（by Suhuai）。
 
 > **免责声明**：本项目为非官方实验性工具，仅供个人研究与体验。模块仅在相机运行内存中加载（正常断电重启后恢复原厂固件状态），但任何非官方工具都存在不确定性，**使用前请务必备份存储卡内的重要素材**。
 
