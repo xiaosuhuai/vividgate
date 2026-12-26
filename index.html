@@ -282,7 +282,7 @@ footer a{color:var(--acc);text-decoration:none}
     <div class="feat">
       <div class="feat-ico">◎</div>
       <h3>24MP Live Photo 合成</h3>
-      <p>结合快门拍下的 2400 万像素照片与配对动态视频，封装为 iOS 相册可识别的 Live Photo 格式。</p>
+      <p>结合快门拍下的 2400 万像素照片与配对动态视频，封装为 iOS 相册可识别的 Live Photo；<b>日常最推荐 JPG + 3.8K MP4 (Lite)</b>，写卡与无线传图最流畅。</p>
     </div>
     <div class="feat">
       <div class="feat-ico">⚡</div>
@@ -317,15 +317,19 @@ footer a{color:var(--acc);text-decoration:none}
         ④ <b>注意：</b>第 ② 步串口加载走 Windows 原生 <code>usbser</code> 驱动（<code>04DA:FFFE</code>），无需且<b>切勿</b>对 <code>04DA:FFFE</code> 使用 Zadig。</p>
       </div>
       <div class="faq-item">
-        <b>3. 相机 Wi-Fi 热点怎么开启？密码在哪看？</b>
+        <b>3. 拍实况最推荐什么照片与视频格式？</b>
+        <p><b>目前最推荐：<code>JPG + 3.8K MP4 (Lite)</code></b>（机身照片格式选 JPG，机内菜单视频栏选 3.8K OG 30p / MP4 Lite）。3:2 全画幅与 24MP 照片构图一致，单段实况体积小、写卡间隔短、5GHz Wi-Fi 秒传最快，V30/V60/V90 存储卡均流畅；如需更高视频分辨率且使用 V60/V90 高速卡，可随时切到 <code>6K OG 30p</code>。</p>
+      </div>
+      <div class="faq-item">
+        <b>4. 相机 Wi-Fi 热点怎么开启？密码在哪看？</b>
         <p>加载完成后拔掉 USB 线（保持相机开机），同时按下机身 <b>LUT + AF-ON</b> 键呼出机内控制中心，切换到「Wi-Fi」栏点击「开启相机 Wi-Fi」，下方说明区会直接显示当前 5GHz 热点的名称与密码。</p>
       </div>
       <div class="faq-item">
-        <b>4. iPhone 客户端连不上相机或存不了照片？</b>
+        <b>5. iPhone 客户端连不上相机或存不了照片？</b>
         <p>首次启动 <code>a-Shell mini</code> 时，请在系统弹窗中允许「本地网络」与「添加照片」权限；如之前误点拒绝，可在 iPhone「设置 → 隐私与安全性」中重新开启。</p>
       </div>
       <div class="faq-item">
-        <b>5. 为什么 v1.0-rc1 目前只采用内存加载，暂不做开机持久化？如何恢复原厂？</b>
+        <b>6. 为什么 v1.0-rc1 目前只采用内存加载，暂不做开机持久化？如何恢复原厂？</b>
         <p>现阶段优先考虑安全与稳定性：所有模块仅加载在运行内存中，不写入固件闪存，正常关闭相机电源再重新开机即可恢复原厂状态，遇到任何边界问题也便于排查和回退。后续等版本在更多日常拍摄场景下充分验证稳定后，会再考虑上线持久化（免每次重刷）方案。使用前仍建议先备份卡内重要素材。</p>
       </div>
     </div>
