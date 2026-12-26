@@ -174,7 +174,7 @@ footer a{color:var(--acc);text-decoration:none}
     <div class="brand">
       <div class="logo">📷</div>
       <div>
-        <h1>VividGate Lite <span style="color:var(--acc);font-size:14px">v1</span></h1>
+        <h1>VividGate Lite <span style="color:var(--acc);font-size:14px">v1.0-rc1</span></h1>
         <span>适用于 LUMIX DC-S9 (FW 0210) · 24MP 实况照片与机内增强工具</span>
       </div>
     </div>
@@ -198,7 +198,7 @@ footer a{color:var(--acc);text-decoration:none}
         <span id="bundlePill" class="pill">加载模块包...</span>
       </div>
       <p class="card-sub">
-        用 USB-C 数据线连接 <b>LUMIX S9 (FW 2.1 / 0210)</b>：若尚未开启调试串口，可先按下方可选步骤 ① 临时开启（仅写内存，重启复原）；已有串口设备（<code>COMx</code>）直接点步骤 ② 即可在数秒内完成加载与校验。
+        用 USB-C 数据线连接 <b>LUMIX S9 (FW 2.1 / 0210)</b>：若尚未开启调试串口，可先按住「回放 + AF-ON + 下方向键」开机进服务模式并连 USB，再点步骤 ① 临时开启（Windows 首次需在此状态下用 Zadig 给 <code>04DA:2370</code> 装一次 WinUSB，详见页底说明）；已有 <code>COMx</code> 串口直接点步骤 ② 即可在数秒内完成加载。
       </p>
 
       <button id="btnUsbSerial" class="btn usb" onclick="startUsbSerial()">① 临时开启调试串口（可选 · 未出现 COM 口时点此）</button>
@@ -310,8 +310,11 @@ footer a{color:var(--acc);text-decoration:none}
       </div>
       <div class="faq-item">
         <b>2. 如何进入调试串口模式？Windows 需要装 Zadig 驱动吗？</b>
-        <p><b>进入方式：</b>相机先关机，同时按住 <b>回放键（▶）+ AF-ON + 下方向键（↓）</b> 拨动电源开机进入服务模式，用 USB-C 连电脑后点击上方 <b>「① 临时开启调试串口」</b>（仅写 RAM <code>0x9340=1</code>，不改闪存），提示成功后<b>保持相机开机并拔插一次 USB 线</b>即可出现串口（<code>COMx</code>）。<br>
-        <b>关于驱动：</b>macOS / Linux 免驱直连；<b>Windows 仅首次使用步骤 ① 时</b>，需要用 <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener" style="color:var(--acc)">Zadig</a>（Options → List All Devices）给 <code>04DA:2370</code> 安装一次 <b>WinUSB</b> 驱动。第 ② 步串口加载走 Windows 原生 <code>usbser</code> 驱动（<code>04DA:FFFE</code>），无需且<b>切勿</b>对 <code>04DA:FFFE</code> 使用 Zadig。</p>
+        <p><b>完整顺序（请按步骤操作）：</b><br>
+        ① <b>进服务模式并连电脑：</b>相机先关机，同时按住 <b>回放键（▶）+ AF-ON + 下方向键（↓）</b> 拨动电源开机进入服务模式，再用 <b>USB-C 数据线连接相机与电脑</b>；<br>
+        ② <b>Windows 首次装驱动（macOS / Linux 免驱跳过）：</b><b>务必在相机已进服务模式并连着 USB 的状态下</b>，再打开 <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener" style="color:var(--acc)">Zadig</a> → 点击顶部 <code>Options → List All Devices</code> → 选中 USB ID 为 <code>04DA:2370</code> 的相机设备 → 安装一次 <b>WinUSB</b> 驱动（装过一次以后免再装；否则未连机时列表里找不到相机）；<br>
+        ③ <b>开启临时串口：</b>点击上方 <b>「① 临时开启调试串口」</b>（仅写 RAM <code>0x9340=1</code>，不改闪存），提示成功后<b>保持相机开机并拔插一次 USB 线</b>即可出现串口（<code>COMx</code>）；<br>
+        ④ <b>注意：</b>第 ② 步串口加载走 Windows 原生 <code>usbser</code> 驱动（<code>04DA:FFFE</code>），无需且<b>切勿</b>对 <code>04DA:FFFE</code> 使用 Zadig。</p>
       </div>
       <div class="faq-item">
         <b>3. 相机 Wi-Fi 热点怎么开启？密码在哪看？</b>
@@ -322,14 +325,31 @@ footer a{color:var(--acc);text-decoration:none}
         <p>首次启动 <code>a-Shell mini</code> 时，请在系统弹窗中允许「本地网络」与「添加照片」权限；如之前误点拒绝，可在 iPhone「设置 → 隐私与安全性」中重新开启。</p>
       </div>
       <div class="faq-item">
-        <b>5. 为什么 v1 目前只采用内存加载，暂不做开机持久化？如何恢复原厂？</b>
+        <b>5. 为什么 v1.0-rc1 目前只采用内存加载，暂不做开机持久化？如何恢复原厂？</b>
         <p>现阶段优先考虑安全与稳定性：所有模块仅加载在运行内存中，不写入固件闪存，正常关闭相机电源再重新开机即可恢复原厂状态，遇到任何边界问题也便于排查和回退。后续等版本在更多日常拍摄场景下充分验证稳定后，会再考虑上线持久化（免每次重刷）方案。使用前仍建议先备份卡内重要素材。</p>
       </div>
     </div>
   </details>
 
+  <details class="faq" style="margin-top:12px">
+    <summary>更新日志（v1.0-rc1 · 2026-12-26）</summary>
+    <div class="faq-list">
+      <div class="faq-item">
+        <b>v1.0-rc1（2026-12-26）</b>
+        <p>
+          · <b>6K Open Gate 稳定性升级：</b>修复 6K 实况预录中途取消与连续抓拍时偶发卡死/无限录制问题，取消废片清理更干净；<br>
+          · <b>拍摄优先让路 + 断点续传：</b>后台传 6K 大视频时随时拍照，相机瞬时暂停传图优先保障拍摄，手机端支持断点续传并自动补传；<br>
+          · <b>修复 iPhone 传输进度条卡 95%：</b>优化 iOS 临时文件清理与实况封装流程，连续大批量入库不再卡死；<br>
+          · <b>新增手机端软件内一键热更新：</b>iPhone 客户端「设置」内支持一键检测并热更新，以后升级免重复扫码；<br>
+          · <b>完善 Windows 驱动教程：</b>明确需先让相机进入服务模式并连接 USB-C，再打开 Zadig 安装 <code>04DA:2370</code> 驱动。<br>
+          <span style="color:var(--muted)">升级方式：相机端重新用本页加载一次；手机端在设置内点击「检查客户端更新」（更早版本重新扫码配置一次后即可长期享受一键更新）。</span>
+        </p>
+      </div>
+    </div>
+  </details>
+
   <footer>
-    <div>VividGate Lite v1 · by Suhuai · 微信：<a href="javascript:void(0)" onclick="copyWx(this)" title="点击复制微信号">Aqshaluo888</a></div>
+    <div>VividGate Lite v1.0-rc1 · by Suhuai · 微信：<a href="javascript:void(0)" onclick="copyWx(this)" title="点击复制微信号">Aqshaluo888</a></div>
     <div><a href="https://github.com/xiaosuhuai/vividgate" target="_blank" rel="noopener">GitHub 主页 (⭐ Star 支持更新)</a> · 非官方实验性工具，使用前请先备份素材</div>
   </footer>
 </div>
