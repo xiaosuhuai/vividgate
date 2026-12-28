@@ -5,12 +5,12 @@
 
 | 版本 | 入口 | 说明 |
 | :--- | :--- | :--- |
-| **VividGate Beta（最新官方在线版 · 推荐）** | **[https://vividgate.cc](https://vividgate.cc/)** | 全新持续迭代版本，网页直连十几秒启用，仅内存运行、关机还原；小红书 / 微信可免费领取激活码 |
-| **VividGate Lite `v1.0-rc1`（开源社区版 · 本仓库）** | [Netlify 直连](https://vividgate.netlify.app/) · [GitHub Pages](https://xiaosuhuai.github.io/vividgate/) | 早期免费实况版本（需配合 `a-Shell mini`），不定期维护；附早期研究原型与封装源码见 [`early-src/`](./early-src/) |
+| **VividGate（个人持续维护版本 · 推荐）** | **[https://vividgate.cc](https://vividgate.cc/)** | 作者个人持续维护与迭代的在线版本，网页直连十几秒启用，仅内存运行、关机还原；小红书 / 微信可免费领取激活码 |
+| **VividGate Lite `v1.0-rc1`（开源版 · 开发者自由修改 / 不定期更新）** | [Netlify 直连](https://vividgate.netlify.app/) · [GitHub Pages](https://xiaosuhuai.github.io/vividgate/) | 开源社区版本，供开发者自由学习、修改与二次开发，不定期更新维护；早期研究原型与封装源码见 [`early-src/`](./early-src/) |
 
 ---
 
-## VividGate Lite `v1.0-rc1`（开源社区版说明）
+## VividGate Lite `v1.0-rc1`（开源版 · 不定期更新）
 
 适用于 **Panasonic LUMIX DC-S9（固件 2.1 / 内部版本 `0210`）** 的纯内存实验性机内增强与 24MP 实况照片（Live Photo）无线传图工具（by Suhuai）。
 
@@ -22,9 +22,9 @@
 
 ## 在线加载入口
 
-- **全新官方版（推荐）**：**[https://vividgate.cc](https://vividgate.cc/)**
-- **Lite 开源版 · 线路 1（Netlify）**：https://vividgate.netlify.app/
-- **Lite 开源版 · 线路 2（GitHub Pages）**：https://xiaosuhuai.github.io/vividgate/
+- **个人持续维护版本（推荐）**：**[https://vividgate.cc](https://vividgate.cc/)**
+- **开源版（不定期更新）· 线路 1（Netlify）**：https://vividgate.netlify.app/
+- **开源版（不定期更新）· 线路 2（GitHub Pages）**：https://xiaosuhuai.github.io/vividgate/
 
 ---
 
