@@ -6,7 +6,7 @@
 | 版本 | 入口 | 说明 |
 | :--- | :--- | :--- |
 | **VividGate（个人持续维护版本 · 推荐）** | **[https://vividgate.cc](https://vividgate.cc/)** | 作者个人持续维护与迭代的在线版本，网页直连十几秒启用，仅内存运行、关机还原；小红书 / 微信可免费领取激活码 |
-| **VividGate Lite `v1.0-rc1`（开发者开源版本）** | [Netlify 直连](https://vividgate.netlify.app/) · [GitHub Pages](https://xiaosuhuai.github.io/vividgate/) | 开源版本，**存在已知 Bug 与不完善之处**，供开发者自由学习、修改与二次开发；源码见 [`src/`](./src/) |
+| **VividGate Lite `v1.0-rc1`（开发者开源版本）** | [Netlify 直连](https://vividgate.netlify.app/) · [GitHub Pages](https://xiaosuhuai.github.io/vividgate/) | 开源版本，**存在未知 Bug 与不完善之处**，供开发者自由学习、修改与二次开发；源码见 [`src/`](./src/) |
 
 ---
 
@@ -14,7 +14,7 @@
 
 适用于 **Panasonic LUMIX DC-S9（固件 2.1 / 内部版本 `0210`）** 的纯内存实验性机内增强与 24MP 实况照片（Live Photo）无线传图工具（by Suhuai）。
 
-> 注意：开源版本存在已知 Bug 与场景限制，适合开发者研究学习与自行修改；追求稳定体验请直接使用个人持续维护版本 **[https://vividgate.cc](https://vividgate.cc/)**。
+> 注意：开源版本存在未知 Bug 与场景限制，适合开发者研究学习与自行修改；追求稳定体验请直接使用个人持续维护版本 **[https://vividgate.cc](https://vividgate.cc/)**。
 
 ![VividGate Lite v1.0-rc1 四步工作流总览](./assets/guide/00_workflow_cover.png)
 
@@ -116,7 +116,7 @@
 ## 开源代码与协议
 
 - **浏览器纯内存加载器**：[`js/s9_webserial.js`](./js/s9_webserial.js)（公开完整 WebSerial 通信逻辑与只写运行内存安全校验）
-- **实况研究与伴侣源码**：[`src/`](./src/)（包含 `S9P4` 实况原型、Apple Live Photo 零重编码封装器、ARM64 编码辅助脚本及 iPhone `a-Shell` 客户端源码，**存在已知 Bug**，按 MIT 协议开放给开发者自由学习与修改）
+- **实况研究与伴侣源码**：[`src/`](./src/)（包含 `S9P4` 实况原型、Apple Live Photo 零重编码封装器、ARM64 编码辅助脚本及 iPhone `a-Shell` 客户端源码，**存在未知 Bug**，按 MIT 协议开放给开发者自由学习与修改）
 - **开源协议**：[MIT License](./LICENSE)
 
 ---
