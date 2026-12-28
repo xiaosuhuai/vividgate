@@ -14,7 +14,7 @@
 
 适用于 **Panasonic LUMIX DC-S9（固件 2.1 / 内部版本 `0210`）** 的纯内存实验性机内增强与 24MP 实况照片（Live Photo）无线传图工具（by Suhuai）。
 
-> 注意：开源版本存在未知 Bug 与场景限制，适合开发者研究学习与自行修改；追求稳定体验请直接使用个人持续维护版本 **[https://vividgate.cc](https://vividgate.cc/)**。
+> 注意：开源版本存在未知 Bug 与场景限制，适合开发者研究学习与自行修改；个人持续维护版本请访问 **[https://vividgate.cc](https://vividgate.cc/)**。
 
 ![VividGate Lite v1.0-rc1 四步工作流总览](./assets/guide/00_workflow_cover.png)
 
