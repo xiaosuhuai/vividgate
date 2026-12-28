@@ -1,14 +1,14 @@
-# Early Open-Source Prototypes & Companion Code (`early-src/`)
+# Open-Source Code (`src/`)
 
-本目录公开 **VividGate** 早期实况照片研究阶段的原始原型脚本与伴侣工具源码（MIT 协议开源），供摄影技术爱好者与开发者学习原理、自由查阅与二次实验。
+本目录按 MIT 协议开源 **VividGate** 的实况研究原型与伴侣工具源码，供开发者自由学习、查阅、修改与二次开发。
 
-> **重要说明**：`s9_live_past.py` 为最早期的实验原型（存在已知局限、边角情况与不稳定性），仅供技术原理参考，**不代表最新线上版本实现**。日常稳定使用请前往官方主页 **[https://vividgate.cc](https://vividgate.cc/)** 或使用根目录的 VividGate Lite 在线加载页。
+> **重要说明**：本目录中的实验原型代码**存在已知 Bug 与不完善之处**，仅供开发者研究学习与自行修改。如需稳定省心的日常拍摄体验，请直接使用个人持续维护版本 **[https://vividgate.cc](https://vividgate.cc/)**。
 
 ## 文件清单
 
 | 文件 | 说明 |
 | :--- | :--- |
-| `s9_live_past.py` | 早期纯内存实况触发原型（`S9P4` 历史实验版，已知存在局限与不稳定，供研究学习） |
+| `s9_live_past.py` | 纯内存实况触发原型（`S9P4` 实验版，**存在已知 Bug 与场景限制**，供开发者研究学习与自行修改） |
 | `s9_livephoto_pack.py` | 零重编码 Apple Live Photo 字节级封装工具（JPEG Apple MakerNote `0x0011` + QuickTime `moov/meta` + `mebx` 静态帧时间轨道） |
 | `s9_a64.py` | 极简 ARM64 指令编码辅助脚本 |
 | `s9_live_app.py` | VividGate Lite 配套 iPhone `a-Shell mini` 无线相册客户端源码（与仓库内 `payload/client.dat` 对应） |
