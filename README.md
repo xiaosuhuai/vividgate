@@ -1,8 +1,20 @@
-# VividGate Lite `v1.0-rc1`
+# VividGate · For LUMIX S9
+
+> **全新官网已上线 → [https://vividgate.cc](https://vividgate.cc/)**  
+> *风还在 —— 多年以后再点开，那天的光与风，依然在流动。VividGate，为松下 S9 增添无限可能。*
+
+| 版本 | 入口 | 说明 |
+| :--- | :--- | :--- |
+| **VividGate Beta（最新官方在线版 · 推荐）** | **[https://vividgate.cc](https://vividgate.cc/)** | 全新持续迭代版本，网页直连十几秒启用，仅内存运行、关机还原；小红书 / 微信可免费领取激活码 |
+| **VividGate Lite `v1.0-rc1`（开源社区版 · 本仓库）** | [Netlify 直连](https://vividgate.netlify.app/) · [GitHub Pages](https://xiaosuhuai.github.io/vividgate/) | 早期免费实况版本（需配合 `a-Shell mini`），不定期维护；附早期研究原型与封装源码见 [`early-src/`](./early-src/) |
+
+---
+
+## VividGate Lite `v1.0-rc1`（开源社区版说明）
 
 适用于 **Panasonic LUMIX DC-S9（固件 2.1 / 内部版本 `0210`）** 的纯内存实验性机内增强与 24MP 实况照片（Live Photo）无线传图工具（by Suhuai）。
 
-> 如果这个免费工具对你有帮助，欢迎先点击页面右上角的 **⭐ Star** 支持后续维护与功能更新，后续版本动态也会第一时间同步在本仓库。
+> 如果本项目对你有帮助，欢迎点击右上角 **⭐ Star** 支持后续维护与更新。
 
 ![VividGate Lite v1.0-rc1 四步工作流总览](./assets/guide/00_workflow_cover.png)
 
@@ -10,10 +22,9 @@
 
 ## 在线加载入口
 
-> 请使用电脑端 **Google Chrome** 或 **Microsoft Edge** 打开以下任意线路（支持电脑 USB-C 加载与 iPhone 扫码配置）：
-
-- **线路 1（国内直连推荐 · Netlify）**：https://vividgate.netlify.app/
-- **线路 2（GitHub Pages 备用）**：https://xiaosuhuai.github.io/vividgate/
+- **全新官方版（推荐）**：**[https://vividgate.cc](https://vividgate.cc/)**
+- **Lite 开源版 · 线路 1（Netlify）**：https://vividgate.netlify.app/
+- **Lite 开源版 · 线路 2（GitHub Pages）**：https://xiaosuhuai.github.io/vividgate/
 
 ---
 
@@ -102,8 +113,18 @@
 
 ---
 
+## 开源代码与协议
+
+- **浏览器纯内存加载器**：[`js/s9_webserial.js`](./js/s9_webserial.js)（公开完整 WebSerial 通信逻辑与只写运行内存安全校验）
+- **早期研究原型与伴侣源码**：[`early-src/`](./early-src/)（包含早期 `S9P4` 实况原型、Apple Live Photo 零重编码封装器、ARM64 编码辅助脚本及 iPhone `a-Shell` 客户端源码，MIT 协议开源）
+- **开源协议**：[MIT License](./LICENSE)
+
+---
+
 ## 交流与反馈
 
+- **官方主页**：[https://vividgate.cc](https://vividgate.cc/)
+- **小红书主页**：[https://xhslink.com/o/6zdVQlHtldb](https://xhslink.com/o/6zdVQlHtldb)
 - **微信联系**：`Aqshaluo888`（添加时建议备注 `VividGate` 或 `S9`）
 - **问题与建议**：欢迎在本仓库提交 [Issue](https://github.com/xiaosuhuai/vividgate/issues)
 
